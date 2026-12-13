@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدرس الثاني: العمليات الحسابية وتحديث المتغيرات | PyCore Academy</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #182340;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --exam: #a855f7;
+      --gold: #eab308;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top right, #162447, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.75;
+      padding: 28px 16px 70px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(18, 26, 48, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .badge-exam {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.32);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 1.22rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    .points {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin: 14px 0 6px;
+    }
+
+    .points li {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.95);
+      color: #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #070b16;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 16px;
+      overflow-x: auto;
+      color: #f8fafc;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.95rem;
+      margin: 12px 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-exam {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(168, 85, 247, 0.32);
+    }
+
+    .btn-hint {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 9px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-restart {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .hidden-section {
+      display: none;
+    }
+
+    .editor-box {
+      background: #070b16;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .exam-border {
+      border-color: rgba(168, 85, 247, 0.55);
+    }
+
+    .editor-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      direction: ltr;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 130px;
+      direction: ltr;
+      text-align: left;
+      background: #040711;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .output-box {
+      margin-top: 16px;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, "Courier New", monospace;
+      min-height: 54px;
+      white-space: pre-wrap;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .feedback.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .hint-area {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hint-text {
+      display: none;
+      margin-top: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border-right: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: #fde68a;
+      font-size: 0.94rem;
+    }
+
+    .hint-warning {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .support-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .support-phone {
+      direction: ltr;
+      unicode-bidi: isolate;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .certificate-page {
+      display: none;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(18, 26, 48, 0.96), rgba(24, 35, 64, 0.96));
+      border: 2px solid rgba(234, 179, 8, 0.55);
+      border-radius: 24px;
+      padding: 36px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.45s ease;
+    }
+
+    .cert-seal {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .certificate-page h2 {
+      color: #facc15;
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+    }
+
+    .cert-box {
+      background: rgba(7, 11, 22, 0.72);
+      border: 1px dashed rgba(234, 179, 8, 0.4);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 18px auto;
+      max-width: 560px;
+    }
+
+    .cert-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .cert-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    .send-note {
+      color: #86efac;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 14px;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span>⚡ PyCore Academy</span>
+      </div>
+      <span class="badge" id="stage-badge">البرنامج التدريبي • الدرس الثاني: بايثون</span>
+    </header>
+
+    <div id="lesson-flow">
+      <!-- مقدمة ومراجعة الدرس الأول -->
+      <section class="card reveal" id="sec-review">
+        <h1>الدرس الثاني: العمليات الحسابية وتحديث المتغيرات</h1>
+        <p class="subtitle">
+          مراجعة سريعة للدرس الأول ثم الانتقال إلى مفاهيم الدرس الثاني خطوة بخطوة.
+        </p>
+        <h2>مراجعة الدرس الأول: <code>print()</code> والمتغيرات</h2>
+        <p>
+          تذكر أننا نستخدم <code>print()</code> لإظهار النصوص أو قيم المتغيرات، ويمكن وضع المتغير في سطر ثم طباعته في السطر التالي.
+        </p>
+        <pre>course = "Python"
+print("Track:", course)</pre>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="btn-to-c1" onclick="revealSection('sec-concept-1', this)">
+            التالي: شرح الدرس الثاني ↓
+          </button>
+        </div>
+      </section>
+
+      <!-- الجزء الأول من الدرس الثاني -->
+      <section class="card reveal hidden-section" id="sec-concept-1">
+        <h2>1. الأرقام والعمليات الحسابية في بايثون</h2>
+        <p>
+          في بايثون يمكن تخزين أرقام داخل متغيرات بدون علامات تنصيص، وإجراء عمليات الجمع <code>+</code> والطرح <code>-</code> والضرب <code>*</code> عليها ثم طباعة النتيجة.
+        </p>
+        <pre>a = 5
+b = 3
+total = a + b
+print(total)</pre>
+        <ul class="points">
+          <li><strong>ملاحظة:</strong> الأرقام لا توضع بين علامتي تنصيص إذا كنت تريد حسابها كأرقام.</li>
+          <li><strong>الطريقة المطلوبة:</strong> عرّف متغيرات الأرقام، احسب الناتج، ثم اطبعه باستخدام <code>print()</code>.</li>
+        </ul>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="btn-to-c2" onclick="revealSection('sec-concept-2', this)">
+            التالي ↓
+          </button>
+        </div>
+      </section>
+
+      <!-- الجزء الثاني من الدرس الثاني -->
+      <section class="card reveal hidden-section" id="sec-concept-2">
+        <h2>2. تحديث قيمة المتغير</h2>
+        <p>
+          يمكنك تغيير قيمة متغير موجود مسبقًا بإسناد قيمة جديدة له في سطر لاحق، وسيأخذ بايثون القيمة الأحدث عند الطباعة.
+        </p>
+        <pre>score = 10
+score = score + 5
+print("Score:", score)</pre>
+        <div class="actions-row">
+          <button class="btn btn-success" id="btn-to-tasks" onclick="startTasks(this)">
+            التالي: الانتقال إلى المهام العملية ↓
+          </button>
+        </div>
+      </section>
+
+      <!-- المحرر التفاعلي للمهام -->
+      <section class="card reveal hidden-section" id="sec-editor">
+        <h2 id="task-title">المهمة الأولى (1 من 2)</h2>
+        <p id="task-instruction"></p>
+
+        <div class="editor-box">
+          <div class="editor-label">
+            <span>lesson2.py</span>
+            <span>Python Simulator</span>
+          </div>
+          <textarea
+            id="task-code-editor"
+            class="code-input"
+            placeholder="# اكتب كود بايثون هنا..."
+            spellcheck="false"
+          ></textarea>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" onclick="runTaskCode()">تشغيل الكود ▶</button>
+            <button class="btn btn-success" id="next-task-btn" onclick="goNextTask()" disabled>
+              التالي →
+            </button>
+          </div>
+
+          <div class="output-box" id="task-console-output">النتيجة ستظهر هنا بعد تشغيل الكود...</div>
+          <div class="feedback" id="task-feedback-msg"></div>
+        </div>
+
+        <div class="hint-area">
+          <button class="btn btn-hint" onclick="toggleHint()">💡 عرض التلميح</button>
+          <div class="hint-text" id="hint-box"></div>
+          <p class="hint-warning">
+            معلومة مهمة: لا تستخدم التلميح إلا بعد أن تتعب من التفكير وتحاول بنفسك أولاً؛ المحاولة هي التي تبني مهارة البرمجة.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- صفحة الاختبار النهائي المستقلة (3 أسئلة بدون تلميح) -->
+    <section class="card hidden-section" id="sec-exam">
+      <h2 id="exam-question-title">الاختبار النهائي - سؤال 1 من 3</h2>
+      <p id="exam-question-text"></p>
+
+      <div class="editor-box exam-border">
+        <div class="editor-label">
+          <span>exam_lesson2.py</span>
+          <span>Exam Mode</span>
+        </div>
+        <textarea
+          id="exam-code-editor"
+          class="code-input"
+          placeholder=""
+          spellcheck="false"
+        ></textarea>
+
+        <div class="actions-row">
+          <button class="btn btn-exam" onclick="runExamCode()">تشغيل الكود ▶</button>
+          <button class="btn btn-success" id="next-exam-btn" onclick="goNextExamQuestion()" disabled>
+            التالي →
+          </button>
+        </div>
+
+        <div class="output-box" id="exam-console-output"></div>
+        <div class="feedback" id="exam-feedback-msg"></div>
+      </div>
+
+      <p class="support-footer">
+        لو فيه أي مشكلة واجهتك كلم المسؤول: <span class="support-phone">+201270223881</span>
+      </p>
+    </section>
+
+    <!-- صفحة الشهادة المستقلة بعد اجتياز الأسئلة الثلاثة -->
+    <section class="certificate-page" id="sec-certificate">
+      <div class="cert-seal">🏅 شهادة إتمام معتمدة</div>
+      <h2>شهادة إتمام الدرس الثاني</h2>
+      <div class="cert-box">
+        <div class="cert-title">إتمام الدرس الثاني في لغة بايثون (Python)</div>
+        <p class="cert-sub">
+          تم اجتياز المراجعة والشرح والمهام والاختبار النهائي المكون من 3 أسئلة بنجاح.
+        </p>
+      </div>
+      <p class="send-note">يرجى إرسال الصورة إلى المسؤول</p>
+      <div class="actions-row" style="justify-content: center; margin-top: 22px;">
+        <button class="btn btn-restart" onclick="restartLesson()">إعادة الدرس ↺</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    function revealSection(id, btn) {
+      const sec = document.getElementById(id);
+      sec.classList.remove("hidden-section");
+      requestAnimationFrame(() => {
+        sec.classList.add("visible");
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      if (btn) btn.disabled = true;
+    }
+
+    const tasks = [
+      {
+        badge: "البرنامج التدريبي • المهمة 1 من 2 (مرن: أي طريقة صحيحة)",
+        title: "المهمة الأولى (1 من 2): جمع رقمين",
+        instruction:
+          'اطبع ناتج جمع <code>4 + 6</code> ليظهر <code>10</code> (يمكنك الحل مباشرة أو باستخدام متغيرات).',
+        hint: 'مثال سهل: <code>print(4 + 6)</code> أو باستخدام متغيرات: <code>x = 4</code> و <code>y = 6</code> ثم <code>print(x + y)</code>',
+        nextLabel: "التالي →",
+        validate: (code, printedLines) => {
+          const usesPrint = /\bprint\s*\(/.test(code);
+          const exactOut = printedLines.length === 1 && printedLines[0] === "10";
+          if (!usesPrint || !exactOut) {
+            return { ok: false, msg: "استخدم print() ليظهر الناتج 10 بأي طريقة صحيحة." };
+          }
+          return { ok: true, msg: "ممتاز! الناتج 10 صحيح. اضغط على (التالي) للمهمة الثانية." };
+        }
+      },
+      {
+        badge: "البرنامج التدريبي • المهمة 2 من 2 (مقيد بالطريقة)",
+        title: "المهمة الثانية (2 من 2): تحديث قيمة متغير",
+        instruction:
+          'عرّف متغيرًا <code>points = 20</code> ثم حدّث قيمته بـ <code>points = points + 10</code> واطبع <code>points</code> ليظهر <code>30</code>.',
+        hint: 'اكتب: <code>points = 20</code> ثم <code>points = points + 10</code> ثم <code>print(points)</code>',
+        nextLabel: "التالي: الانتقال إلى الاختبار النهائي →",
+        validate: (code, printedLines) => {
+          const hasInit = /\bpoints\s*=\s*20\b/.test(code);
+          const hasUpdate = /\bpoints\s*=\s*points\s*\+\s*10\b/.test(code);
+          const usesPrint = /\bprint\s*\(\s*points\s*\)/.test(code);
+          const exactOut = printedLines.length === 1 && printedLines[0] === "30";
+          if (!hasInit || !hasUpdate || !usesPrint || !exactOut) {
+            return { ok: false, msg: "في هذه المهمة يجب تعريف points = 20 وتحديثها بـ points = points + 10 ثم طباعتها." };
+          }
+          return { ok: true, msg: "رائع! اضغط على (التالي) لبدء الاختبار النهائي." };
+        }
+      }
+    ];
+
+    const examQuestions = [
+      {
+        title: "الاختبار النهائي - سؤال 1 من 3 (مراجعة الدرس الأول - مقيد بالمتغيرات)",
+        text: 'اطبع <code>Python</code> باستخدام المتغيرات.',
+        nextLabel: "التالي →",
+        validate: (code, printedLines) => {
+          const hasAssign = /^[A-Za-z_][A-Za-z0-9_]*\s*=\s*["']Python["']\s*$/m.test(code);
+          const usesPrint = /\bprint\s*\(/.test(code);
+          const exactOut = printedLines.length === 1 && printedLines[0] === "Python";
+          return { ok: hasAssign && usesPrint && exactOut };
+        }
+      },
+      {
+        title: "الاختبار النهائي - سؤال 2 من 3 (مرن: بالسهل أو بالصعب)",
+        text: 'اطبع ناتج ضرب <code>3</code> في <code>5</code> ليظهر <code>15</code>.',
+        nextLabel: "التالي →",
+        validate: (code, printedLines) => {
+          const usesPrint = /\bprint\s*\(/.test(code);
+          const exactOut = printedLines.length === 1 && printedLines[0] === "15";
+          return { ok: usesPrint && exactOut };
+        }
+      },
+      {
+        title: "الاختبار النهائي - سؤال 3 من 3 (مقيد بالمتغيرات)",
+        text: 'عرّف متغيرًا بقيمة <code>12</code>، اطرح منه <code>4</code>، ثم اطبع الناتج باستخدام المتغيرات.',
+        nextLabel: "التالي: إنهاء الاختبار ✓",
+        validate: (code, printedLines) => {
+          const varsCount = (code.match(/^[A-Za-z_][A-Za-z0-9_]*\s*=/gm) || []).length;
+          const has12 = /\b12\b/.test(code);
+          const hasSub = /-/.test(code);
+          const usesPrint = /\bprint\s*\(/.test(code);
+          const exactOut = printedLines.length === 1 && printedLines[0] === "8";
+          return { ok: varsCount >= 1 && has12 && hasSub && usesPrint && exactOut };
+        }
+      }
+    ];
+
+    let currentTaskIndex = 0;
+    let currentTaskPassed = false;
+    let currentExamIndex = 0;
+    let currentExamPassed = false;
+
+    function startTasks(btn) {
+      currentTaskIndex = 0;
+      const editorSec = document.getElementById("sec-editor");
+      editorSec.classList.remove("hidden-section");
+      requestAnimationFrame(() => {
+        editorSec.classList.add("visible");
+        editorSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      if (btn) btn.disabled = true;
+      loadTask(currentTaskIndex);
+    }
+
+    function loadTask(idx) {
+      currentTaskPassed = false;
+      const item = tasks[idx];
+      const badge = document.getElementById("stage-badge");
+      const nextBtn = document.getElementById("next-task-btn");
+
+      badge.classList.remove("badge-exam");
+      badge.textContent = item.badge;
+      document.getElementById("task-title").textContent = item.title;
+      document.getElementById("task-instruction").innerHTML = item.instruction;
+      document.getElementById("task-code-editor").value = "";
+      document.getElementById("task-console-output").textContent = "النتيجة ستظهر هنا بعد تشغيل الكود...";
+      nextBtn.textContent = item.nextLabel;
+      nextBtn.disabled = true;
+
+      const feedback = document.getElementById("task-feedback-msg");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      const hintBox = document.getElementById("hint-box");
+      hintBox.style.display = "none";
+      hintBox.innerHTML = item.hint;
+    }
+
+    function toggleHint() {
+      const hintBox = document.getElementById("hint-box");
+      hintBox.style.display = hintBox.style.display === "block" ? "none" : "block";
+    }
+
+    function evalMathExpr(expr, vars) {
+      const cleaned = expr.trim();
+      if (/^(["'])(.*)\1$/.test(cleaned)) {
+        return cleaned.slice(1, -1);
+      }
+      if (Object.prototype.hasOwnProperty.call(vars, cleaned)) {
+        return vars[cleaned];
+      }
+      const replaced = cleaned.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (match) => {
+        if (Object.prototype.hasOwnProperty.call(vars, match) && typeof vars[match] === "number") {
+          return String(vars[match]);
+        }
+        throw new Error(`NameError: name '${match}' is not defined`);
+      });
+      if (!/^[0-9+\-*/().\s]+$/.test(replaced)) {
+        throw new Error(`SyntaxError: invalid expression '${cleaned}'`);
+      }
+      const val = Function(`"use strict"; return (${replaced});`)();
+      if (typeof val !== "number" || Number.isNaN(val)) {
+        throw new Error("ValueError: invalid math operation");
+      }
+      return val;
+    }
+
+    function simulatePython(rawCode) {
+      const lines = rawCode.split(/\r?\n/);
+      const vars = {};
+      const outputs = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith("#")) continue;
+
+        const assignMatch = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+        if (assignMatch) {
+          const varName = assignMatch[1];
+          const rhs = assignMatch[2].trim();
+          const strMatch = rhs.match(/^(["'])(.*)\1$/);
+          if (strMatch) {
+            vars[varName] = strMatch[2];
+          } else {
+            vars[varName] = evalMathExpr(rhs, vars);
+          }
+          continue;
+        }
+
+        const printMatch = line.match(/^print\((.*)\)$/);
+        if (printMatch) {
+          const inside = printMatch[1].trim();
+          const parts = splitTopLevelArgs(inside);
+          const renderedParts = parts.map((p) => String(evalMathExpr(p, vars)));
+          outputs.push(renderedParts.join(" "));
+          continue;
+        }
+
+        throw new Error(`SyntaxError: invalid syntax in line ${i + 1}`);
+      }
+
+      return outputs;
+    }
+
+    function splitTopLevelArgs(str) {
+      const args = [];
+      let current = "";
+      let quote = null;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (quote) {
+          current += ch;
+          if (ch === quote && str[i - 1] !== "\\") quote = null;
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+          current += ch;
+        } else if (ch === ",") {
+          args.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      if (quote) throw new Error("SyntaxError: unterminated string literal");
+      if (current.trim() !== "") args.push(current.trim());
+      return args;
+    }
+
+    function runTaskCode() {
+      const code = document.getElementById("task-code-editor").value;
+      const outEl = document.getElementById("task-console-output");
+      const feedback = document.getElementById("task-feedback-msg");
+      const nextBtn = document.getElementById("next-task-btn");
+
+      try {
+        const printed = simulatePython(code);
+        outEl.textContent = printed.length ? printed.join("\n") : "(لم يتم طباعة أي مخرجات)";
+
+        const check = tasks[currentTaskIndex].validate(code, printed);
+        if (check.ok) {
+          currentTaskPassed = true;
+          nextBtn.disabled = false;
+          feedback.className = "feedback success";
+          feedback.textContent = check.msg;
+        } else {
+          currentTaskPassed = false;
+          nextBtn.disabled = true;
+          feedback.className = "feedback error";
+          feedback.textContent = check.msg;
+        }
+      } catch (err) {
+        currentTaskPassed = false;
+        nextBtn.disabled = true;
+        outEl.textContent = err.message;
+        feedback.className = "feedback error";
+        feedback.textContent = "يوجد خطأ في كتابة الكود. راجع الشرح أو حاول مرة أخرى.";
+      }
+    }
+
+    function goNextTask() {
+      if (!currentTaskPassed) return;
+
+      if (currentTaskIndex + 1 < tasks.length) {
+        currentTaskIndex++;
+        loadTask(currentTaskIndex);
+        document.getElementById("sec-editor").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        openExamPage();
+      }
+    }
+
+    function openExamPage() {
+      currentExamIndex = 0;
+      document.getElementById("lesson-flow").classList.add("hidden-section");
+      document.getElementById("sec-certificate").style.display = "none";
+
+      const examSec = document.getElementById("sec-exam");
+      examSec.classList.remove("hidden-section");
+      examSec.classList.add("visible");
+
+      const badge = document.getElementById("stage-badge");
+      badge.classList.add("badge-exam");
+
+      loadExamQuestion(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loadExamQuestion(idx) {
+      currentExamPassed = false;
+      const q = examQuestions[idx];
+      document.getElementById("stage-badge").textContent = `الاختبار النهائي • سؤال ${idx + 1} من 3`;
+      document.getElementById("exam-question-title").textContent = q.title;
+      document.getElementById("exam-question-text").innerHTML = q.text;
+      document.getElementById("exam-code-editor").value = "";
+      document.getElementById("exam-console-output").textContent = "";
+
+      const nextBtn = document.getElementById("next-exam-btn");
+      nextBtn.textContent = q.nextLabel;
+      nextBtn.disabled = true;
+
+      const fb = document.getElementById("exam-feedback-msg");
+      fb.className = "feedback";
+      fb.textContent = "";
+    }
+
+    function runExamCode() {
+      const code = document.getElementById("exam-code-editor").value;
+      const outEl = document.getElementById("exam-console-output");
+      const fb = document.getElementById("exam-feedback-msg");
+      const nextBtn = document.getElementById("next-exam-btn");
+
+      try {
+        const printed = simulatePython(code);
+        outEl.textContent = printed.length ? printed.join("\n") : "";
+
+        const check = examQuestions[currentExamIndex].validate(code, printed);
+        if (check.ok) {
+          currentExamPassed = true;
+          nextBtn.disabled = false;
+          fb.className = "feedback success";
+          fb.textContent = "تم التحقق بنجاح. اضغط على التالي.";
+        } else {
+          currentExamPassed = false;
+          nextBtn.disabled = true;
+          fb.className = "feedback error";
+          fb.textContent = "حاول مرة أخرى.";
+        }
+      } catch (err) {
+        currentExamPassed = false;
+        nextBtn.disabled = true;
+        outEl.textContent = err.message;
+        fb.className = "feedback error";
+        fb.textContent = "حاول مرة أخرى.";
+      }
+    }
+
+    function goNextExamQuestion() {
+      if (!currentExamPassed) return;
+
+      if (currentExamIndex + 1 < examQuestions.length) {
+        currentExamIndex++;
+        loadExamQuestion(currentExamIndex);
+      } else {
+        openCertificate();
+      }
+    }
+
+    function openCertificate() {
+      document.getElementById("sec-exam").classList.add("hidden-section");
+      document.getElementById("lesson-flow").classList.add("hidden-section");
+
+      const badge = document.getElementById("stage-badge");
+      badge.textContent = "مكتمل • الدرس الثاني";
+      badge.classList.remove("badge-exam");
+
+      const cert = document.getElementById("sec-certificate");
+      cert.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function restartLesson() {
+      currentTaskIndex = 0;
+      currentTaskPassed = false;
+      currentExamIndex = 0;
+      currentExamPassed = false;
+
+      document.getElementById("sec-certificate").style.display = "none";
+      document.getElementById("sec-exam").classList.add("hidden-section");
+      document.getElementById("lesson-flow").classList.remove("hidden-section");
+
+      const badge = document.getElementById("stage-badge");
+      badge.textContent = "البرنامج التدريبي • الدرس الثاني: بايثون";
+      badge.classList.remove("badge-exam");
+
+      ["sec-concept-1", "sec-concept-2", "sec-editor"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.add("hidden-section");
+        el.classList.remove("visible");
+      });
+
+      ["btn-to-c1", "btn-to-c2", "btn-to-tasks"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = false;
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
